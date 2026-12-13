@@ -1,41 +1,48 @@
+const getColorScheme = document.getElementById("get-color-scheme");
+const selectOption = document.getElementById("select-option");
+const render = document.getElementById("renderOut");
+const colorPicker = document.getElementById("color-picker");
+async function getColors() {
+  const hexValue = colorPicker.value.slice(1);
+  const selectOptionVal = selectOption.value;
 
+  const res = await fetch(
+    `https://www.thecolorapi.com/scheme?hex=${hexValue}&mode=${selectOptionVal}&count=10`,
+  );
+  const data = await res.json();
+  const result = data.colors
+    .map((color) => {
+      console.log(color);
+      const { hex, image } = color;
 
-const button = document.getElementById('button')
-const getColorScheme = document.getElementById('get-color-scheme')
+      return `
+      <div class="color-container" data-hex="${hex.value}">
+        <img src="${image.bare}" />
+        <p class="hex-code">${hex.value}</p>
+      </div>
+    `;
+    })
+    .join("");
 
-const render =document.getElementById('renderOut')
-button.addEventListener('click',async function(){
-
-const res =await fetch(" https://www.thecolorapi.com/scheme?hex=0047AB&rgb=0,71,171&hsl=215,100%,34%&cmyk=100,58,0,33&format=json&mode=analogic&count=5")
-const data =await res.json()
-const result =await data.colors.map(color=>{
-  console.log(color)
-  const {XYZ,cmyk,contrast,hex,hs1,hsv,image,name,rgb,} = color
-
-  return `
-    <div class="color-container">
- <img src="${image.bare}"/>
- <p>${hex.value
-}</p>
-  </div>
-  
-  
-  `
-}).join('')
-
-render.innerHTML=result
-})
-
-/* function render() {
-const result =data.map(color=>{
-  return `
-  <div >
-  ${color.image}
-  </div>
-  
-  `
-})  
-
+  render.innerHTML = result;
 }
 
- */
+render.addEventListener("click", function (e) {
+  const card = e.target.closest(".color-container");
+  if (!card) return;
+
+  const hexValue = card.dataset.hex;
+  navigator.clipboard.writeText(hexValue);
+
+  const textEl = card.querySelector(".hex-code");
+  textEl.textContent = "Copied!";
+  textEl.classList = "text";
+
+  setTimeout(() => {
+    textEl.textContent = hexValue;
+  }, 1000);
+});
+
+getColorScheme.addEventListener("click", getColors);
+
+selectOption.addEventListener("change", getColors);
